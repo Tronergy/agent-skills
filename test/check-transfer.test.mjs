@@ -6,7 +6,7 @@ const FROM = 'THEoo4gXfWMjuNyn8w8TMV1JvviFQxg45N'
 const TO = 'TBkeDcexBphUUSU6y4DnZsY4MpdeKJnTJN'
 const FROM_HEX = await addressToHex(FROM)
 
-function network({ sender = 50_000_000n, receiver = 1n, trx = 20_000_000, energy = 0, down = [], simulation = {} } = {}) {
+function network({ sender = 50_000_000n, receiver = 1n, trx = 20_000_000, energy = 0, down = [], simulation = {}, frozen = null } = {}) {
   const asked = []
   const run = async (url, init) => {
     asked.push(url)
@@ -16,6 +16,7 @@ function network({ sender = 50_000_000n, receiver = 1n, trx = 20_000_000, energy
       : url.endsWith('getaccount') ? { balance: trx }
       : url.endsWith('getaccountresource') ? { EnergyLimit: energy, freeNetLimit: 600 }
       : url.endsWith('getchainparameters') ? { chainParameter: [{ key: 'getEnergyFee', value: 100 }, { key: 'getTransactionFee', value: 1000 }] }
+      : body.function_selector.startsWith('isBlackListed') ? { result: { result: true }, constant_result: [(frozen === body.parameter.slice(-40) ? '1' : '0').padStart(64, '0')] }
       : body.function_selector.startsWith('balanceOf') ? { result: { result: true }, constant_result: [(body.parameter.endsWith(FROM_HEX) ? sender : receiver).toString(16).padStart(64, '0')] }
       : { result: { result: true }, energy_used: receiver > 0n ? 64_285 : 130_285, transaction: { ret: [{}] }, ...simulation }
     return new Response(JSON.stringify(answer))
@@ -37,6 +38,13 @@ test('stops when USDT or TRX is missing or the simulation fails', async () => {
   assert.equal((await check({ sender: 1n })).ok, false)
   assert.match((await check({ trx: 1_000_000 })).problems[0], /It would fail/)
   assert.match((await check({ simulation: { result: {} } })).problems[0], /Do not send/)
+})
+test('stops when Tether froze one of the addresses: the simulation does not notice a frozen receiver', async () => {
+  for (const address of [TO, FROM]) {
+    const result = await check({ frozen: await addressToHex(address) })
+    assert.equal(result.ok, false)
+    assert.match(result.problems[0], /frozen/)
+  }
 })
 test('a node that is down gives unknown, never ok', async () => {
   const result = await check({ down: ['getaccountresource'] })

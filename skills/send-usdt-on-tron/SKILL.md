@@ -28,7 +28,7 @@ node scripts/check-transfer.mjs --from SENDER --to RECEIVER --amount 25.50
 - `energy.needed` comes from a simulation of this exact transfer. `burnTrx` is what the sender burns now.
 - `receiverHoldsUsdt: false` means about twice the energy: 130,285 in place of 64,285.
 
-Without Node.js, do the same by hand: check the address checksum, both USDT balances, the sender's TRX and energy, and simulate `transfer(address,uint256)` with `/wallet/triggerconstantcontract`.
+Without Node.js, do the same by hand: check the address checksum, that `isBlackListed(address)` of the USDT contract is false for both addresses, both USDT balances, the sender's TRX and energy, and simulate `transfer(address,uint256)` with `/wallet/triggerconstantcontract`.
 
 ## 2. Make the fee smaller
 

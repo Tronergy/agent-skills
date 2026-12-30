@@ -55,11 +55,12 @@ export async function checkTransfer({ from, to, amount, source = 'agent-skill' }
     throw last
   }
   const call = (selector, parameter) => post('/wallet/triggerconstantcontract', { owner_address: from, contract_address: USDT, function_selector: selector, parameter, visible: true })
-  const balance = async (addressHex) => {
-    const answer = await call('balanceOf(address)', word(addressHex))
-    if (!answer.result?.result || !/^[0-9a-f]{64}$/i.test(answer.constant_result?.[0] ?? '')) throw new Error('The node could not read a USDT balance.')
+  const ask = async (selector, addressHex) => {
+    const answer = await call(selector, word(addressHex))
+    if (!answer.result?.result || !/^[0-9a-f]{64}$/i.test(answer.constant_result?.[0] ?? '')) throw new Error('The node could not read the USDT contract.')
     return BigInt(`0x${answer.constant_result[0]}`)
   }
+  const balance = (addressHex) => ask('balanceOf(address)', addressHex)
 
   const unknown = []
   const read = async (name, work) => {
@@ -67,6 +68,11 @@ export async function checkTransfer({ from, to, amount, source = 'agent-skill' }
   }
   const senderUsdt = await read('USDT of the sender', () => balance(fromHex))
   const receiverUsdt = await read('USDT of the receiver', () => balance(toHexAddress))
+  // USDT can be sent to a frozen address and is then stuck there. The contract stops only a frozen sender.
+  const senderFrozen = await read('freeze of the sender', () => ask('isBlackListed(address)', fromHex))
+  const receiverFrozen = await read('freeze of the receiver', () => ask('isBlackListed(address)', toHexAddress))
+  if (senderFrozen) problems.push('Tether has frozen the sender. It cannot send USDT.')
+  if (receiverFrozen) problems.push('Tether has frozen the receiver. USDT sent there is stuck. Do not send.')
   const account = await read('TRX of the sender', () => post('/wallet/getaccount', { address: from, visible: true }))
   const resources = await read('energy of the sender', () => post('/wallet/getaccountresource', { address: from, visible: true }))
   const parameters = await read('network prices', () => post('/wallet/getchainparameters', {}))
