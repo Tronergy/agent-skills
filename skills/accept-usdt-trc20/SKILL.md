@@ -32,6 +32,7 @@ It has an invoice page with QR code, a list for paying people from the owner's o
 ## Rules, in any language
 
 1. A TRC-20 transfer has no field for a message. Tell payments apart by an own amount for each open invoice, or by an own address for each customer. Own addresses mean keys and collecting transfers, so take own amounts if you can.
+   With own amounts, three more things are needed, or a payment goes to the wrong invoice: keep an amount reserved for some days after its invoice ended or was paid, ignore transfers that are older than the invoice, and never use an amount with only two decimals, because exchanges round to cents.
 2. Count money only when it is in a solidified block, succeeded, and the Transfer event has the contract `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`, the right receiver and the exact amount. Fake tokens named USDT are common.
 3. Never trust a transaction ID or screenshot from a customer. Everybody can copy an ID from the chain.
 4. Save each transaction ID with a unique index, in the same database transaction that marks the invoice as paid.
@@ -39,6 +40,8 @@ It has an invoice page with QR code, a list for paying people from the owner's o
 6. If a node fails, the state is unknown and not "unpaid". Read again.
 7. Show wrong amounts to a person. Exchanges round amounts or take their fee from them.
 8. The code that delivers the goods can run twice. Make it safe to repeat.
+9. Save the network and the receiving address with each invoice. A test network and a real shop never share a database.
+10. A demo or a simulated payment never runs the code that delivers. Real settings that are incomplete stop the start.
 
 ## Costs
 

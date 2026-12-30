@@ -60,3 +60,7 @@ test('wrong input never reaches the network', async () => {
   assert.equal(parseUnits('0.000001'), 1n)
   assert.equal(parseUnits('1.0000001'), null)
 })
+test('the accept skill names the rules that keep a payment on its own invoice', async () => {
+  const text = await (await import('node:fs/promises')).readFile(new URL('../skills/accept-usdt-trc20/SKILL.md', import.meta.url), 'utf8')
+  for (const rule of [/reserved for some days/, /older than the invoice/, /two decimals/, /never share a database/, /simulated payment never/]) assert.match(text, rule)
+})
