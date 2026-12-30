@@ -17,7 +17,7 @@ A USDT transfer cannot be taken back. Check first, sign once, then ask the chain
 
 ## 1. Check before signing
 
-Needs Node.js 22 or newer. It only reads public nodes and takes no key:
+Needs Node.js 22 or newer, no packages. It only reads public nodes and takes no key:
 
 ```sh
 node scripts/check-transfer.mjs --from SENDER --to RECEIVER --amount 25.50

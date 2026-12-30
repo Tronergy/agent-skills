@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addressToHex, checkTransfer, parseUnits } from '../skills/send-usdt-on-tron/scripts/check-transfer.mjs'
+import { addressToHex, checkTransfer, parseUnits } from '../skills/send-usdt-on-tron/scripts/transfer.mjs'
 
 const FROM = 'THEoo4gXfWMjuNyn8w8TMV1JvviFQxg45N'
 const TO = 'TBkeDcexBphUUSU6y4DnZsY4MpdeKJnTJN'
+const FROM_HEX = await addressToHex(FROM)
 
 function network({ sender = 50_000_000n, receiver = 1n, trx = 20_000_000, energy = 0, down = [], simulation = {} } = {}) {
   const asked = []
@@ -15,7 +16,7 @@ function network({ sender = 50_000_000n, receiver = 1n, trx = 20_000_000, energy
       : url.endsWith('getaccount') ? { balance: trx }
       : url.endsWith('getaccountresource') ? { EnergyLimit: energy, freeNetLimit: 600 }
       : url.endsWith('getchainparameters') ? { chainParameter: [{ key: 'getEnergyFee', value: 100 }, { key: 'getTransactionFee', value: 1000 }] }
-      : body.function_selector.startsWith('balanceOf') ? { result: { result: true }, constant_result: [(body.parameter.endsWith(addressToHex(FROM)) ? sender : receiver).toString(16).padStart(64, '0')] }
+      : body.function_selector.startsWith('balanceOf') ? { result: { result: true }, constant_result: [(body.parameter.endsWith(FROM_HEX) ? sender : receiver).toString(16).padStart(64, '0')] }
       : { result: { result: true }, energy_used: receiver > 0n ? 64_285 : 130_285, transaction: { ret: [{}] }, ...simulation }
     return new Response(JSON.stringify(answer))
   }
