@@ -1,0 +1,9 @@
+{
+  "name": "usdt-on-tron",
+  "version": "0.1.0",
+  "description": "Send USDT (TRC-20) safely with a low network fee, and accept USDT payments without a private key on the server.",
+  "author": { "name": "Tronergy", "url": "https://tronergy.io" },
+  "repository": "https://github.com/Tronergy/agent-skills",
+  "license": "MIT",
+  "keywords": ["tron", "usdt", "trc20", "payments", "energy"]
+}

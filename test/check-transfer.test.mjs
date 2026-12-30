@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { addressToHex, checkTransfer, parseUnits } from '../skills/send-usdt-on-tron/scripts/check-transfer.mjs'
+
+const FROM = 'THEoo4gXfWMjuNyn8w8TMV1JvviFQxg45N'
+const TO = 'TBkeDcexBphUUSU6y4DnZsY4MpdeKJnTJN'
+
+function network({ sender = 50_000_000n, receiver = 1n, trx = 20_000_000, energy = 0, down = [], simulation = {} } = {}) {
+  const asked = []
+  const run = async (url, init) => {
+    asked.push(url)
+    if (down.some((part) => url.includes(part))) return new Response('{}', { status: 503 })
+    const body = init?.body ? JSON.parse(init.body) : {}
+    const answer = url.includes('rate?energy=') ? { ok: true, priceTrx: '1.450000', quotedAt: 'now' }
+      : url.endsWith('getaccount') ? { balance: trx }
+      : url.endsWith('getaccountresource') ? { EnergyLimit: energy, freeNetLimit: 600 }
+      : url.endsWith('getchainparameters') ? { chainParameter: [{ key: 'getEnergyFee', value: 100 }, { key: 'getTransactionFee', value: 1000 }] }
+      : body.function_selector.startsWith('balanceOf') ? { result: { result: true }, constant_result: [(body.parameter.endsWith(addressToHex(FROM)) ? sender : receiver).toString(16).padStart(64, '0')] }
+      : { result: { result: true }, energy_used: receiver > 0n ? 64_285 : 130_285, transaction: { ret: [{}] }, ...simulation }
+    return new Response(JSON.stringify(answer))
+  }
+  return { run, asked }
+}
+const check = (options, input = {}) => checkTransfer({ from: FROM, to: TO, amount: '25.5', ...input }, network(options).run)
+
+test('a good transfer: cost, fee limit and rental price', async () => {
+  const result = await check()
+  assert.deepEqual([result.ok, result.burnTrx, result.rent.energy, result.receiverHoldsUsdt], [true, 6.4285, 65_000, true])
+  assert.match(result.rent.order, new RegExp(`#from=${FROM}&to=${TO}$`))
+})
+test('energy on the wallet: nothing to burn and nothing to sell', async () => {
+  const result = await check({ energy: 70_000, trx: 0 })
+  assert.deepEqual([result.ok, result.burnTrx, result.rent], [true, 0, null])
+})
+test('stops when USDT or TRX is missing or the simulation fails', async () => {
+  assert.equal((await check({ sender: 1n })).ok, false)
+  assert.match((await check({ trx: 1_000_000 })).problems[0], /It would fail/)
+  assert.match((await check({ simulation: { result: {} } })).problems[0], /Do not send/)
+})
+test('a node that is down gives unknown, never ok', async () => {
+  const result = await check({ down: ['getaccountresource'] })
+  assert.deepEqual([result.ok, result.burnTrx, result.problems.length], [false, null, 0])
+  assert.equal((await check({ down: ['publicnode'] })).ok, true)
+})
+test('wrong input never reaches the network', async () => {
+  for (const input of [{ to: TO.replace('J', 'K') }, { to: FROM }, { amount: '1,5' }, { amount: '0' }, { to: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t' }]) {
+    const { run, asked } = network()
+    assert.equal((await checkTransfer({ from: FROM, to: TO, amount: '1', ...input }, run)).ok, false)
+    assert.equal(asked.length, 0)
+  }
+  assert.equal(parseUnits('0.000001'), 1n)
+  assert.equal(parseUnits('1.0000001'), null)
+})

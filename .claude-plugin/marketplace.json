@@ -1,0 +1,12 @@
+{
+  "name": "tronergy-agent-skills",
+  "owner": { "name": "Tronergy" },
+  "metadata": { "description": "Skills for USDT on TRON: send it safely with a low fee, and accept it in your own app." },
+  "plugins": [
+    {
+      "name": "usdt-on-tron",
+      "source": "./",
+      "description": "Send USDT (TRC-20) safely with a low network fee, and accept USDT payments without a private key on the server."
+    }
+  ]
+}
