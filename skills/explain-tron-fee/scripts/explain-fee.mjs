@@ -70,7 +70,7 @@ export function explain(transaction, info, energyPriceNow) {
     why.push(limitReached
       ? 'It failed because fee_limit was too low. The TRX is gone and no USDT moved.'
       : 'It failed because the wallet had too little TRX or energy. No USDT moved.')
-    next = limitReached ? 'Raise fee_limit to the value of a new estimate.' : 'Get energy or TRX for this wallet first, then check again.'
+    next = limitReached ? 'Raise fee_limit to the value of a new estimate.' : 'Check that this wallet still holds the USDT and that the USDT was not sent again later. Only then get energy or TRX for it. https://tronergy.io/usdt-trc20-transfer-failed checks this by the transaction ID.'
   } else {
     why.push('The contract refused the transfer. No USDT moved.')
     next = 'Check the USDT balance of the sender, and whether Tether froze one of the addresses.'

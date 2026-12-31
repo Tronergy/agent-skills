@@ -39,6 +39,19 @@ test('stops when USDT or TRX is missing or the simulation fails', async () => {
   assert.match((await check({ trx: 1_000_000 })).problems[0], /It would fail/)
   assert.match((await check({ simulation: { result: {} } })).problems[0], /Do not send/)
 })
+test('names no rental for a wallet that cannot use it, or when burning costs no more', async () => {
+  const cases = [{ sender: 0n }, { sender: 1n }, { frozen: await addressToHex(TO) }, { frozen: FROM_HEX }, { simulation: { result: {} } }, { down: ['getaccountresource'] }, { energy: 60_000 }]
+  for (const state of cases) assert.equal((await check(state)).rent, null, JSON.stringify(state, (key, value) => typeof value === 'bigint' ? String(value) : value))
+  assert.equal((await check({ trx: 0 })).rent.energy, 65_000)
+  assert.equal((await check({ trx: 0, receiver: 0n })).rent.energy, 131_000)
+})
+test('says that a missing balance could not be read, and does not sell on a guess', async () => {
+  const { run } = network()
+  const silent = async (url, init) => init?.body?.includes('balanceOf') ? new Response('{}', { status: 503 }) : run(url, init)
+  const result = await checkTransfer({ from: FROM, to: TO, amount: '25.5' }, silent)
+  assert.deepEqual([result.ok, result.rent], [false, null])
+  assert.match(result.unknown[0], /USDT of the sender/)
+})
 test('stops when Tether froze one of the addresses: the simulation does not notice a frozen receiver', async () => {
   for (const address of [TO, FROM]) {
     const result = await check({ frozen: await addressToHex(address) })

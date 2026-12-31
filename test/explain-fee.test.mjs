@@ -34,6 +34,7 @@ test('a failed transfer gives no saving and no reason about the receiver', async
   const answer = await run('outOfEnergy')
   assert.deepEqual([answer.result, answer.receiverHeldUsdt, answer.sameTransferToday], ['OUT_OF_ENERGY', null, null])
   assert.match(answer.why[0], /too little TRX or energy/)
+  assert.match(answer.next, /still holds the USDT.*not sent again later.*Only then/)
   const limited = await run('outOfEnergy', { change: (receipt) => { receipt.transaction.raw_data.fee_limit = 3_360_600; return receipt } })
   assert.match(limited.why[0], /fee_limit was too low/)
 })
