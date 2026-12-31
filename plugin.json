@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "usdt-on-tron",
+  "version": "0.2.0",
+  "description": "Explain why a USDT (TRC-20) transfer burned so much TRX, make the next one cheaper, send USDT safely, and accept USDT in your own app.",
+  "author": {
+    "name": "Tronergy",
+    "email": "tronergy.io@gmail.com",
+    "url": "https://tronergy.io"
+  },
+  "homepage": "https://docs.tronergy.io",
+  "repository": "https://github.com/Tronergy/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "tron",
+    "usdt",
+    "trc20",
+    "tron-energy",
+    "fees",
+    "payments",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "USDT on TRON",
+        "shortDescription": "Explain and lower USDT transfer fees on TRON",
+        "developerName": "Tronergy",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://tronergy.io",
+        "privacyPolicyURL": "https://tronergy.io/privacy",
+        "defaultPrompt": [
+          "Why did this USDT transfer burn 13 TRX?"
+        ],
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "usdt-on-tron",
+  "version": "0.2.0",
+  "description": "Explain why a USDT (TRC-20) transfer burned so much TRX, make the next one cheaper, send USDT safely, and accept USDT in your own app.",
+  "mcpServers": {
+    "tronergy": {
+      "type": "http",
+      "url": "https://docs.tronergy.io/mcp/read-only"
+    }
+  }
+}

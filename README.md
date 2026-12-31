@@ -1,30 +1,69 @@
-# Agent skills for USDT on TRON
+# USDT on TRON: a plugin for coding agents
 
-Two skills for Claude Code, Codex, Cursor, Replit and other assistants that read `SKILL.md`.
+Ask your coding agent: **"Why did this USDT transfer burn 13 TRX?"** and give it the transaction ID. It reads the receipt from the chain, tells you the reason, and can add cheaper sending to your code.
 
-| Skill | What your assistant can do with it |
+По-русски: плагин объясняет, почему перевод USDT (TRC-20) сжёг 13 TRX, и помогает снизить комиссию в вашем коде.
+中文：解释一笔 USDT（TRC-20）转账为什么烧掉 13 TRX，并帮助你在代码中降低手续费。
+
+| Skill | What your agent can do with it |
 |---|---|
-| [send-usdt-on-tron](skills/send-usdt-on-tron/SKILL.md) | Check a USDT (TRC-20) transfer before you sign it, lower the network fee, and find out if it arrived and if it is safe to send again |
-| [accept-usdt-trc20](skills/accept-usdt-trc20/SKILL.md) | Add USDT payments to an app with invoice pages, without a payment company and without a private key on the server |
+| [explain-tron-fee](skills/explain-tron-fee/SKILL.md) | Say why a transfer burned TRX or failed with `OUT_OF_ENERGY`, and add energy rental to a payout script |
+| [send-usdt-on-tron](skills/send-usdt-on-tron/SKILL.md) | Check a transfer before you sign it, find out if it arrived and if it is safe to send again |
+| [accept-usdt-trc20](skills/accept-usdt-trc20/SKILL.md) | Add USDT payments to an app, without a payment company and without a private key on the server |
+
+It also connects a [read-only MCP server](https://docs.tronergy.io/docs/guides/mcp) with live prices. No account, no API key.
 
 ## Install
 
+| Agent | Command |
+|---|---|
+| Claude Code | `claude plugin marketplace add Tronergy/agent-skills`<br>`claude plugin install usdt-on-tron@tronergy-agent-skills` |
+| Codex | `codex plugin marketplace add Tronergy/agent-skills`<br>`codex plugin add usdt-on-tron@tronergy-agent-skills` |
+| GitHub Copilot CLI | `copilot plugin marketplace add Tronergy/agent-skills`<br>`copilot plugin install usdt-on-tron@tronergy-agent-skills` |
+| Gemini CLI | `gemini extensions install https://github.com/Tronergy/agent-skills` |
+| OpenCode 2 | `opencode plugin add github:Tronergy/agent-skills` |
+| Cline, Cursor, Windsurf, Zed, Replit and others | `npx skills add Tronergy/agent-skills` |
+
+The last command installs the skills without the MCP server. Cline can add the server with `cline mcp add tronergy https://docs.tronergy.io/mcp/read-only --transport http --yes`. In other agents, add that address as a remote MCP server (streamable HTTP).
+
+In VS Code run **Chat: Install Plugin from Source** and give the address of this repository. The root `plugin.json` follows the open [Agent Plugins](https://agent-plugins.org) format.
+
+## Or without an agent
+
 ```sh
-npx skills add Tronergy/agent-skills
+node skills/explain-tron-fee/scripts/explain-fee.mjs 226ec2d5805c12d2b8f75f9dcb5a43b11729fc15dcfc628b0a3c8375ba702290
 ```
 
-Claude Code: `/plugin marketplace add Tronergy/agent-skills`, then `/plugin install usdt-on-tron@tronergy-agent-skills`.
+A part of the answer:
 
-By hand: copy a folder from `skills/` into the skills folder of your assistant.
+```json
+"burnedTrx": { "total": 13.0285, "energy": 13.0285, "bandwidth": 0, "other": 0 },
+"receiverHeldUsdt": false,
+"why": [
+  "The receiver held no USDT. The contract had to create a new entry for it, and that needs about twice the energy.",
+  "The wallet had no energy, so the network burned TRX for all 130285 units."
+]
+```
 
-Then ask, for example: "Check this USDT transfer before I send it" or "Add USDT payments to my app".
+## What it never does
 
-## What they never do
+It never asks for a private key or seed phrase, and never sends, orders or pays on its own. The scripts read public TRON nodes and one public price. They have no dependencies. Read them before you run them.
 
-They never ask for a private key or seed phrase, and they never send, order or pay on their own. The script `check-transfer.mjs` only reads public TRON nodes and a public price, and it has no dependencies. Read it before you run it.
+## What was tested
+
+On macOS on 31 December 2026, from a local copy and with an empty home folder:
+
+- Claude Code 2.1.358, Gemini CLI 0.74.1 and OpenCode 2.6.7 listed the three skills and the MCP server.
+- Codex 0.180.0 installed the three skills and listed the MCP server. Copilot CLI 1.0.129 reported three installed skills.
+- `npx skills` put the three skills into the shared folder `.agents/skills`, which Cline, Cursor, Windsurf, Zed and Replit read according to that tool or their documentation.
+- Claude Code also did the whole task twice: it explained a real 13 TRX transfer and changed a small test payout script. No order was placed and no USDT was sent.
+
+The apps of VS Code, Cursor, Windsurf, Zed and Replit were not opened for this test.
+
+`node --test` runs the tests without the network, with five real receipts from the chain.
 
 ## Who wrote this
 
-Tronergy, a seller of TRON energy. The check shows our live price and a link to order. That link holds the two TRON addresses of the transfer. Other sellers have other prices, and the skills work with any of them.
+Tronergy, a seller of TRON energy. The scripts show our live price and a link to our shop. The link of the transfer check holds the two TRON addresses of the transfer. Other sellers have other prices, and the skills work with any of them.
 
-`node --test` runs the tests without the network. MIT licence.
+MIT licence.
