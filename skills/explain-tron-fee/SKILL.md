@@ -58,7 +58,7 @@ Put it behind a setting that is off by default, keep the present way of signing,
 
 With Tronergy, JavaScript has a package (`npm install tronergy`), and every other language uses HTTP. Read https://docs.tronergy.io/docs/guides/payouts.md for the current fields before you write code. The `idempotencyKey` must be a UUID: make one with `crypto.randomUUID()`, save it with the payout before the first request, and read it back for a repeat. Any other text is refused. A used key returns the old rental, also when its hour is over, so a payout that starts again later needs a look at the energy on the wallet first. An API key costs nothing, orders cost TRX from a prepaid balance. The user makes the key and puts it into the environment of the server. Never ask for it in the chat, and never place an order to test your code.
 
-Before the user sends the next real transfer, use the skill `send-usdt-on-tron` from the same repository, if it is there.
+After you change the code, run the skill `check-usdt-payout-code` from the same repository on it, if it is there. Before the user sends the next real transfer, use the skill `send-usdt-on-tron` from the same repository, if it is there.
 
 ## 4. Tell the user at the end
 

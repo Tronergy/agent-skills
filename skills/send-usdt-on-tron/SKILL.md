@@ -53,7 +53,8 @@ With any seller: the energy goes to the wallet that **sends** the USDT. Wait unt
 3. Set `fee_limit` from the check (`suggestedFeeLimitSun`). Too low fails with OUT_OF_ENERGY and still costs TRX.
 4. Give each payout one record with a unique ID. Save the signed transaction and its `txID` in that record **before** the broadcast.
 5. Broadcast. `result: true` only means that a node took it. An error or timeout does not mean that it failed.
-6. Test on the Nile test network, or offline with [tron-mock-node](https://github.com/Tronergy/tron-mock-node). Nile needs less energy than mainnet, so do not take fees from there.
+6. Run the skill `check-usdt-payout-code` from the same repository on the finished code, if it is there.
+7. Test on the Nile test network, or offline with [tron-mock-node](https://github.com/Tronergy/tron-mock-node). Nile needs less energy than mainnet, so do not take fees from there.
 
 ## 4. Did it arrive? May I send again?
 

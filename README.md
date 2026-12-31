@@ -8,6 +8,7 @@ Ask your coding agent: **"Why did this USDT transfer burn 13 TRX?"** and give it
 | Skill | What your agent can do with it |
 |---|---|
 | [explain-tron-fee](skills/explain-tron-fee/SKILL.md) | Say why a transfer burned TRX or failed with `OUT_OF_ENERGY`, and add energy rental to a payout script |
+| [check-usdt-payout-code](skills/check-usdt-payout-code/SKILL.md) | Check code that sends USDT for faults that lose money: low fee limit, a failed transfer that passes as paid, a key in the code |
 | [send-usdt-on-tron](skills/send-usdt-on-tron/SKILL.md) | Check a transfer before you sign it, find out if it arrived and if it is safe to send again |
 | [accept-usdt-trc20](skills/accept-usdt-trc20/SKILL.md) | Add USDT payments to an app, without a payment company and without a private key on the server |
 
@@ -47,16 +48,16 @@ A part of the answer:
 
 ## What it never does
 
-It never asks for a private key or seed phrase, and never sends, orders or pays on its own. The scripts read public TRON nodes and one public price. They have no dependencies. Read them before you run them.
+It never asks for a private key or seed phrase, and never sends, orders or pays on its own. The scripts read public TRON nodes and one public price. They need no installation. Read them before you run them. The code check uses no network. Its parser in `skills/check-usdt-payout-code/scripts/checker/vendor` is an unchanged copy of [@vscode/tree-sitter-wasm](https://github.com/microsoft/vscode-tree-sitter-wasm) 0.3.1 (MIT).
 
 ## What was tested
 
 On macOS on 31 December 2026, from a local copy and with an empty home folder:
 
-- Claude Code 2.1.358, Gemini CLI 0.74.1 and OpenCode 2.6.7 listed the three skills and the MCP server.
-- Codex 0.180.0 installed the three skills and listed the MCP server. Copilot CLI 1.0.129 reported three installed skills.
-- `npx skills` put the three skills into the shared folder `.agents/skills`, which Cline, Cursor, Windsurf, Zed and Replit read according to that tool or their documentation.
-- Claude Code also did the whole task twice: it explained a real 13 TRX transfer and changed a small test payout script. No order was placed and no USDT was sent.
+- Version 0.3.0: Claude Code 2.1.358, Codex 0.180.0, Gemini CLI 0.74.1, Copilot CLI 1.0.129 and `npx skills` installed it. Claude Code and Copilot CLI reported four skills. The code check ran from the copy that Claude Code, Codex, Gemini CLI and `npx skills` made.
+- Codex did one whole review: asked if a small payout script is safe, it chose the code check by itself, found the faults and repaired the script. The script was not run and nothing was sent.
+- Version 0.2.0: OpenCode 2.6.7 listed the skills and the MCP server. With 0.3.0 only the unit test of its plugin file ran. Claude Code explained a real 13 TRX transfer and changed a small payout script, twice. No order was placed and no USDT was sent.
+- `npx skills` puts the skills into the shared folder `.agents/skills`, which Cline, Cursor, Windsurf, Zed and Replit read according to that tool or their documentation.
 
 The apps of VS Code, Cursor, Windsurf, Zed and Replit were not opened for this test.
 

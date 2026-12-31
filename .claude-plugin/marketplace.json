@@ -10,7 +10,7 @@
     {
       "name": "usdt-on-tron",
       "source": "./",
-      "description": "Explain why a USDT (TRC-20) transfer burned so much TRX, make the next one cheaper, send USDT safely, and accept USDT in your own app."
+      "description": "Explain why a USDT (TRC-20) transfer burned so much TRX, make the next one cheaper, check payout code for faults that lose money, send USDT safely, and accept USDT in your own app."
     }
   ]
 }

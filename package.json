@@ -1,9 +1,9 @@
 {
   "name": "usdt-on-tron-skills",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Explain why a USDT (TRC-20) transfer burned so much TRX, make the next one cheaper, send USDT safely, and accept USDT in your own app.",
+  "description": "Explain why a USDT (TRC-20) transfer burned so much TRX, make the next one cheaper, check payout code for faults that lose money, send USDT safely, and accept USDT in your own app.",
   "license": "MIT",
   "repository": {
     "type": "git",
